@@ -1,4 +1,5 @@
 import SwiftUI
+import LoopKitUI
 import Charts
 import LibreLoop
 
@@ -25,23 +26,27 @@ struct LibreLoopStreamDebugView: View {
 
     var body: some View {
         List {
-            Section {
-                Text(LocalizedString("Each series is plotted by lifeCount (minutes since sensor start). Realtime current and Clinical word[5] are identical by spec — clinical dots should land on the realtime line except across reconnect gaps.", comment: ""))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
+            Group {
+                Section {
+                    Text(LocalizedString("Each series is plotted by lifeCount (minutes since sensor start). Realtime current and Clinical word[5] are identical by spec — clinical dots should land on the realtime line except across reconnect gaps.", comment: ""))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
 
-            Section {
-                Toggle("Continuous clinical stream", isOn: $continuousClinical)
-            } footer: {
-                Text(LocalizedString("Keeps the clinical channel subscribed so the clinical/raw charts update every minute. Off by default — only needed for stream inspection, and it adds per-reconnect clinical traffic. Takes effect on the next reconnect.", comment: ""))
-            }
+                Section {
+                    Toggle("Continuous clinical stream", isOn: $continuousClinical)
+                } footer: {
+                    Text(LocalizedString("Keeps the clinical channel subscribed so the clinical/raw charts update every minute. Off by default — only needed for stream inspection, and it adds per-reconnect clinical traffic. Takes effect on the next reconnect.", comment: ""))
+                }
 
-            glucoseSection
-            rawSection
-            noiseSection
-            readsSection
+                glucoseSection
+                rawSection
+                noiseSection
+                readsSection
+            }
+            .elaraRows()
         }
+        .elaraListBackground()
         .navigationTitle("Glucose Streams")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { viewModel.start() }
@@ -198,26 +203,30 @@ struct LibreLoopStreamReadDetailView: View {
 
     var body: some View {
         List {
-            Section {
-                LabeledContent("Stream", value: read.channel)
-                LabeledContent("Received", value: read.receivedAt.formatted(date: .abbreviated, time: .standard))
-                LabeledContent("Summary", value: read.summary)
-            }
-            Section("Decoded fields") {
-                ForEach(read.properties) { p in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(p.label)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text(p.value)
-                            .font(.system(.footnote, design: .monospaced))
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+            Group {
+                Section {
+                    LabeledContent("Stream", value: read.channel)
+                    LabeledContent("Received", value: read.receivedAt.formatted(date: .abbreviated, time: .standard))
+                    LabeledContent("Summary", value: read.summary)
+                }
+                Section("Decoded fields") {
+                    ForEach(read.properties) { p in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(p.label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text(p.value)
+                                .font(.system(.footnote, design: .monospaced))
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(.vertical, 1)
                     }
-                    .padding(.vertical, 1)
                 }
             }
+            .elaraRows()
         }
+        .elaraListBackground()
         .navigationTitle(read.channel)
         .navigationBarTitleDisplayMode(.inline)
     }

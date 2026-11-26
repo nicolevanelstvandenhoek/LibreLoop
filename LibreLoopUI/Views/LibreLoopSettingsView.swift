@@ -30,17 +30,21 @@ struct LibreLoopSettingsView: View {
 
     var body: some View {
         List {
-            sensorImageHeader
-            sensorSection
-            replaceSensorPromptSection
-            lastReadingSection
-            recentReadingsSection
-            debugInfoSection
-            developerSection
-            activitySection
-            deleteSection
-            aboutSection
+            Group {
+                sensorImageHeader
+                sensorSection
+                replaceSensorPromptSection
+                lastReadingSection
+                recentReadingsSection
+                debugInfoSection
+                developerSection
+                activitySection
+                deleteSection
+                aboutSection
+            }
+            .elaraRows()
         }
+        .elaraListBackground()
         .navigationTitle(LocalizedString("FreeStyle Libre 3 / 3+", comment: "Settings screen title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -12,64 +12,68 @@ struct LibreLoopSampleDetailView: View {
 
     var body: some View {
         List {
-            Section(LocalizedString("Reading", comment: "Sample detail section: reading")) {
-                LabeledContent(LocalizedString("Value", comment: "Sample detail: glucose value"), value: displayGlucosePreference.format(
-                    LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: sample.valueMgDL)))
-                LabeledContent(LocalizedString("Time", comment: "Sample detail: time"), value: sample.date.formatted(date: .abbreviated, time: .standard))
-                LabeledContent(LocalizedString("Time (relative)", comment: "Sample detail: relative time")) {
-                    Text(sample.date, style: .relative)
-                        .foregroundStyle(.secondary)
-                }
-                LabeledContent(LocalizedString("Trend", comment: "Sample detail: trend"), value: trendLabel)
-                if let rate = sample.rateOfChangeMgDLPerMinute {
-                    LabeledContent(LocalizedString("Rate of change", comment: "Sample detail: rate of change"), value: displayGlucosePreference.formatMinuteRate(
-                        LoopQuantity(unit: .milligramsPerDeciliterPerMinute, doubleValue: rate)))
-                } else {
-                    LabeledContent(LocalizedString("Rate of change", comment: "Sample detail: rate of change"), value: "—")
-                }
-            }
-
-            if let issue = sample.qualityIssue {
-                Section(LocalizedString("Quality", comment: "Sample detail section: quality")) {
-                    LabeledContent(LocalizedString("Issue", comment: "Sample detail: quality issue")) {
-                        Text(issue)
-                            .multilineTextAlignment(.trailing)
+            Group {
+                Section(LocalizedString("Reading", comment: "Sample detail section: reading")) {
+                    LabeledContent(LocalizedString("Value", comment: "Sample detail: glucose value"), value: displayGlucosePreference.format(
+                        LoopQuantity(unit: .milligramsPerDeciliter, doubleValue: sample.valueMgDL)))
+                    LabeledContent(LocalizedString("Time", comment: "Sample detail: time"), value: sample.date.formatted(date: .abbreviated, time: .standard))
+                    LabeledContent(LocalizedString("Time (relative)", comment: "Sample detail: relative time")) {
+                        Text(sample.date, style: .relative)
                             .foregroundStyle(.secondary)
                     }
-                }
-            }
-
-            Section(String(format: LocalizedString("Forwarding to %1$@", comment: "Sample detail section: forwarding (1: appName)"), appName)) {
-                LabeledContent(LocalizedString("Sent", comment: "Sample detail: sent to Loop")) {
-                    HStack(spacing: 6) {
-                        Image(systemName: sentIcon)
-                            .foregroundStyle(sentColor)
-                        Text(sentLabel)
+                    LabeledContent(LocalizedString("Trend", comment: "Sample detail: trend"), value: trendLabel)
+                    if let rate = sample.rateOfChangeMgDLPerMinute {
+                        LabeledContent(LocalizedString("Rate of change", comment: "Sample detail: rate of change"), value: displayGlucosePreference.formatMinuteRate(
+                            LoopQuantity(unit: .milligramsPerDeciliterPerMinute, doubleValue: rate)))
+                    } else {
+                        LabeledContent(LocalizedString("Rate of change", comment: "Sample detail: rate of change"), value: "—")
                     }
                 }
-                if let reason = sample.forwardSkipReason, !sample.wasForwarded {
-                    LabeledContent(LocalizedString("Reason", comment: "Sample detail: not-forwarded reason")) {
-                        Text(reason)
-                            .multilineTextAlignment(.trailing)
-                            .foregroundStyle(.secondary)
+
+                if let issue = sample.qualityIssue {
+                    Section(LocalizedString("Quality", comment: "Sample detail section: quality")) {
+                        LabeledContent(LocalizedString("Issue", comment: "Sample detail: quality issue")) {
+                            Text(issue)
+                                .multilineTextAlignment(.trailing)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                Section(String(format: LocalizedString("Forwarding to %1$@", comment: "Sample detail section: forwarding (1: appName)"), appName)) {
+                    LabeledContent(LocalizedString("Sent", comment: "Sample detail: sent to Loop")) {
+                        HStack(spacing: 6) {
+                            Image(systemName: sentIcon)
+                                .foregroundStyle(sentColor)
+                            Text(sentLabel)
+                        }
+                    }
+                    if let reason = sample.forwardSkipReason, !sample.wasForwarded {
+                        LabeledContent(LocalizedString("Reason", comment: "Sample detail: not-forwarded reason")) {
+                            Text(reason)
+                                .multilineTextAlignment(.trailing)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                Section(LocalizedString("Source", comment: "Sample detail section: source")) {
+                    LabeledContent(LocalizedString("Path", comment: "Sample detail: source path"), value: sourceLabel)
+                    LabeledContent("LifeCount", value: "\(sample.lifeCount)")
+                        .monospacedDigit()
+                }
+
+                if sample.source == .realtime {
+                    Section(LocalizedString("Sensor diagnostics", comment: "Sample detail section: diagnostics")) {
+                        LabeledContent(LocalizedString("Temperature (raw)", comment: "Sample detail: raw sensor temperature"), value: "0x\(String(sample.sensorTemperatureRaw, radix: 16, uppercase: true)) (\(sample.sensorTemperatureRaw))")
+                            .monospaced()
+                            .font(.footnote)
                     }
                 }
             }
-
-            Section(LocalizedString("Source", comment: "Sample detail section: source")) {
-                LabeledContent(LocalizedString("Path", comment: "Sample detail: source path"), value: sourceLabel)
-                LabeledContent("LifeCount", value: "\(sample.lifeCount)")
-                    .monospacedDigit()
-            }
-
-            if sample.source == .realtime {
-                Section(LocalizedString("Sensor diagnostics", comment: "Sample detail section: diagnostics")) {
-                    LabeledContent(LocalizedString("Temperature (raw)", comment: "Sample detail: raw sensor temperature"), value: "0x\(String(sample.sensorTemperatureRaw, radix: 16, uppercase: true)) (\(sample.sensorTemperatureRaw))")
-                        .monospaced()
-                        .font(.footnote)
-                }
-            }
+            .elaraRows()
         }
+        .elaraListBackground()
         .navigationTitle(LocalizedString("Sample detail", comment: "Sample detail screen title"))
         .navigationBarTitleDisplayMode(.inline)
     }
